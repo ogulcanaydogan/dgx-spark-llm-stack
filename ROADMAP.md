@@ -89,7 +89,7 @@ Extends the stack beyond DGX Spark to a second hardware family. Profile-based co
 - [x] Profile-aware `scripts/check_compatibility.py --profile h100|dgx-spark`
 - [x] H100 (Hopper, sm_90) documented in `COMPATIBILITY.md`
 - [x] H100 install path in `install.sh` (skip custom-wheel build, use upstream pip)
-- [ ] H100 Docker variant in `docker/vllm/Dockerfile`
+- [x] H100 Docker variant via `docker/compose/vllm.h100.yml` overlay + `docs/docker_h100.md`
 - [ ] H100 smoke tests (`scripts/smoke_*.sh` profile-aware)
 - [ ] CI matrix: add `h100` profile axis (requires self-hosted x86_64 runner)
 - [ ] Live H100 benchmark numbers in `docs/benchmarks.md`

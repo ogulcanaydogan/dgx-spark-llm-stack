@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `scripts/check_compatibility.py --profile h100|dgx-spark` — profile-aware compatibility report; H100 branch marks flash-attention and TransformerEngine as fully supported
   - `COMPATIBILITY.md` H100 section covering Hopper sm_90 framework status
 - **v0.2.0 H100 install path** — profile-aware `install.sh` with `upstream-wheels` branch for H100; installs PyTorch from `download.pytorch.org/whl/cu124` and flash-attention from pip (sm_90 kernels available upstream); DGX Spark custom-wheels flow preserved as default
+- **v0.2.0 H100 Docker variant** — `docker/compose/vllm.h100.yml` overlay passes Hopper-appropriate build args (`TORCH_CUDA_ARCH_LIST=9.0`, `XFORMERS_DISABLE_FLASH_ATTN=0`) into the shared `docker/vllm/Dockerfile`; `docs/docker_h100.md` mirrors `compose_vllm.md` with H100 smoke commands and a per-profile comparison table
 
 ## [0.1.0] — 2026-03-13
 

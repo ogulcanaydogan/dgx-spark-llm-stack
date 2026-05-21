@@ -1,3 +1,6 @@
+# Build args default to DGX Spark (GB10/sm_121). H100 (Hopper/sm_90) callers
+# should pass TORCH_CUDA_ARCH_LIST=9.0 and XFORMERS_DISABLE_FLASH_ATTN=0; see
+# docker/compose/vllm.h100.yml and docs/docker_h100.md.
 ARG NGC_BASE=nvcr.io/nvidia/pytorch:25.11-py3
 ARG VLLM_REF=v0.18.0
 ARG XFORMERS_VERSION=0.0.31
