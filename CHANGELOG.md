@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `COMPATIBILITY.md` H100 section covering Hopper sm_90 framework status
 - **v0.2.0 H100 install path** — profile-aware `install.sh` with `upstream-wheels` branch for H100; installs PyTorch from `download.pytorch.org/whl/cu124` and flash-attention from pip (sm_90 kernels available upstream); DGX Spark custom-wheels flow preserved as default
 - **v0.2.0 H100 Docker variant** — `docker/compose/vllm.h100.yml` overlay passes Hopper-appropriate build args (`TORCH_CUDA_ARCH_LIST=9.0`, `XFORMERS_DISABLE_FLASH_ATTN=0`) into the shared `docker/vllm/Dockerfile`; `docs/docker_h100.md` mirrors `compose_vllm.md` with H100 smoke commands and a per-profile comparison table
+- **v0.2.0 Profile-aware smoke scripts** — `smoke_vllm_container.sh`, `smoke_vllm_continuous_batching.sh`, `smoke_tensorrt_llm_attention_sinks.sh`, and `smoke_fp8_workaround.sh` now source `configs/profiles/${HW_PROFILE}.env` and branch or skip per profile; `docs/smoke_tests.md` documents the per-profile run/skip mapping
 
 ## [0.1.0] — 2026-03-13
 

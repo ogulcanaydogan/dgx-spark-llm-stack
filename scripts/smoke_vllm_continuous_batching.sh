@@ -6,11 +6,24 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-VLLM_IMAGE_TAG_PREFIX="${VLLM_IMAGE_TAG_PREFIX:-dgx-spark-vllm-cbatch}"
+# Load hardware profile (default: dgx-spark); exports TORCH_CUDA_ARCH_LIST, INSTALL_STRATEGY, HW_PROFILE
+_PROFILE_ENV="${SCRIPT_DIR}/../configs/profiles/${HW_PROFILE:-dgx-spark}.env"
+if [[ -f "${_PROFILE_ENV}" ]]; then
+  # shellcheck source=../configs/profiles/dgx-spark.env
+  source "${_PROFILE_ENV}"
+fi
+unset _PROFILE_ENV
+
+VLLM_IMAGE_TAG_PREFIX="${VLLM_IMAGE_TAG_PREFIX:-${HW_PROFILE:-dgx-spark}-vllm-cbatch}"
 NGC_BASE="${NGC_BASE:-nvcr.io/nvidia/pytorch:25.11-py3}"
 VLLM_REF="${VLLM_REF:-v0.18.0}"
 XFORMERS_VERSION="${XFORMERS_VERSION:-0.0.31}"
-XFORMERS_DISABLE_FLASH_ATTN="${XFORMERS_DISABLE_FLASH_ATTN:-1}"
+# H100 (upstream-wheels): sm_90 flash-attn kernels ship upstream; DGX Spark needs disable=1
+if [[ "${INSTALL_STRATEGY:-custom-wheels}" == "upstream-wheels" ]]; then
+  XFORMERS_DISABLE_FLASH_ATTN="${XFORMERS_DISABLE_FLASH_ATTN:-0}"
+else
+  XFORMERS_DISABLE_FLASH_ATTN="${XFORMERS_DISABLE_FLASH_ATTN:-1}"
+fi
 XFORMERS_BUILD_JOBS="${XFORMERS_BUILD_JOBS:-2}"
 TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-12.1}"
 
