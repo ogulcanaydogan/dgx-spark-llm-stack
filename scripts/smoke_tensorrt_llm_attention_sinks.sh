@@ -8,6 +8,21 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
+# Load hardware profile (default: dgx-spark)
+_PROFILE_ENV="${SCRIPT_DIR}/../configs/profiles/${HW_PROFILE:-dgx-spark}.env"
+if [[ -f "${_PROFILE_ENV}" ]]; then
+  # shellcheck source=../configs/profiles/dgx-spark.env
+  source "${_PROFILE_ENV}"
+fi
+unset _PROFILE_ENV
+
+# The fail-case (SM90-only assertion in TRT-LLM 1.1.0rc1) is DGX Spark / sm_121 specific.
+# H100 (sm_90) does not reproduce that assertion; pass-case validation is deferred to a follow-up.
+if [[ "${HW_PROFILE:-dgx-spark}" != "dgx-spark" ]]; then
+  echo "[trtllm-sinks] skip: fail-case assertion (SM90-only attention sinks in TRT-LLM 1.1.0rc1) is not reproducible on ${HW_PROFILE:-dgx-spark}; H100 pass-case validation deferred to a follow-up smoke PR."
+  exit 0
+fi
+
 BENCH_DATE="${BENCH_DATE:-$(date +%F)}"
 
 TRTLLM_FAIL_IMAGE="${TRTLLM_FAIL_IMAGE:-nvcr.io/nvidia/tensorrt-llm/release:1.1.0rc1}"

@@ -3,6 +3,22 @@
 
 set -euo pipefail
 
+# Load hardware profile (default: dgx-spark)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_PROFILE_ENV="${SCRIPT_DIR}/../configs/profiles/${HW_PROFILE:-dgx-spark}.env"
+if [[ -f "${_PROFILE_ENV}" ]]; then
+  # shellcheck source=../configs/profiles/dgx-spark.env
+  source "${_PROFILE_ENV}"
+fi
+unset _PROFILE_ENV
+
+# FP8 (MXFP8 via TransformerEngine) is a known limitation on Blackwell / sm_121.
+# Hopper and later have working FP8 natively; this smoke does not apply there.
+if [[ "${HW_PROFILE:-dgx-spark}" != "dgx-spark" ]]; then
+  echo "[fp8-smoke] skip: this smoke validates a Blackwell (sm_121) FP8 limitation not present on ${HW_PROFILE:-dgx-spark} where FP8 is natively supported."
+  exit 0
+fi
+
 NGC_IMAGE="${NGC_IMAGE:-nvcr.io/nvidia/pytorch:25.11-py3}"
 LOG_FILE="${LOG_FILE:-/tmp/fp8-workaround-smoke.log}"
 
