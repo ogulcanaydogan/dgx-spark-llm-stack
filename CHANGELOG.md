@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **v0.2.0 H100 install path** — profile-aware `install.sh` with `upstream-wheels` branch for H100; installs PyTorch from `download.pytorch.org/whl/cu124` and flash-attention from pip (sm_90 kernels available upstream); DGX Spark custom-wheels flow preserved as default
 - **v0.2.0 H100 Docker variant** — `docker/compose/vllm.h100.yml` overlay passes Hopper-appropriate build args (`TORCH_CUDA_ARCH_LIST=9.0`, `XFORMERS_DISABLE_FLASH_ATTN=0`) into the shared `docker/vllm/Dockerfile`; `docs/docker_h100.md` mirrors `compose_vllm.md` with H100 smoke commands and a per-profile comparison table
 - **v0.2.0 Profile-aware smoke scripts** — `smoke_vllm_container.sh`, `smoke_vllm_continuous_batching.sh`, `smoke_tensorrt_llm_attention_sinks.sh`, and `smoke_fp8_workaround.sh` now source `configs/profiles/${HW_PROFILE}.env` and branch or skip per profile; `docs/smoke_tests.md` documents the per-profile run/skip mapping
+- **v0.3.0 Jetson AGX Orin / Orin NX profile scaffold** — `configs/profiles/jetson-orin.env` (`HW_PROFILE=jetson-orin`, Ampere sm_87, aarch64, CUDA 12.6 via JetPack 6, `INSTALL_STRATEGY=jetson-wheels`); `scripts/check_compatibility.py --profile jetson-orin` reports Ampere sm_87 status (flash-attention ok, transformer-engine partial — BF16 fallback on Ampere); `COMPATIBILITY.md` Jetson Orin section. Install path, smoke matrix, and Docker variant remain open v0.3.0 items.
 
 ## [0.1.0] — 2026-03-13
 

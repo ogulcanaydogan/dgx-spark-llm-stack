@@ -96,6 +96,23 @@ Extends the stack beyond DGX Spark to a second hardware family. Profile-based co
 
 ---
 
+## v0.3.0 — Edge / Embedded Targets
+
+> Target: 2026-Q4
+
+Extends the stack to edge and embedded platforms. Jetson AGX Orin / Orin NX is the first edge target — mature Ampere (sm_87) with kernel-native flash-attention and bitsandbytes, JetPack 6 supply chain.
+
+- [x] Jetson AGX Orin / Orin NX profile scaffold (`configs/profiles/jetson-orin.env`, `HW_PROFILE=jetson-orin`)
+- [x] `scripts/check_compatibility.py --profile jetson-orin` recognises Ampere sm_87
+- [x] `COMPATIBILITY.md` Jetson Orin section documenting sm_87 framework status
+- [ ] `install.sh` `jetson-wheels` install path (route to `pypi.jetson-ai-lab.dev/jp6/cu126`)
+- [ ] Profile-aware smoke scripts for Jetson (skip x86_64-only smoke paths)
+- [ ] JetPack-aware Dockerfile variant (`nvcr.io/nvidia/l4t-jetpack:r36.4.0` base)
+- [ ] CI matrix: add `jetson-orin` profile axis (requires aarch64 Jetson runner)
+- [ ] Live Jetson Orin benchmark numbers in `docs/benchmarks.md`
+
+---
+
 ## Status Legend
 
 - ✅ Phase complete
