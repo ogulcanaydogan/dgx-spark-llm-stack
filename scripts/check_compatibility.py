@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check ML library compatibility for a given hardware profile.
 
-Profiles: dgx-spark (default, GB10/sm_121), h100 (Hopper/sm_90).
+Profiles: dgx-spark (default, GB10/sm_121), h100 (Hopper/sm_90), jetson-orin (Ampere/sm_87).
 Tests each library for import, version, and profile-specific issues.
 Outputs both a table and optional JSON report.
 """
@@ -80,12 +80,18 @@ def check_flash_attn(profile: str = "dgx-spark") -> LibraryStatus:
         if profile == "h100":
             return LibraryStatus("flash-attention", version, True, "ok",
                                  "sm_90 kernels available — full support on H100")
+        if profile == "jetson-orin":
+            return LibraryStatus("flash-attention", version, True, "ok",
+                                 "sm_87 (Ampere) kernels available upstream")
         return LibraryStatus("flash-attention", version, True, "warning",
                              "Imported but no sm_121 kernels — expect runtime failures")
     except ImportError:
         if profile == "h100":
             return LibraryStatus("flash-attention", "-", False, "missing",
                                  "Not installed — pip install flash-attn for H100")
+        if profile == "jetson-orin":
+            return LibraryStatus("flash-attention", "-", False, "missing",
+                                 "Not installed — pip install flash-attn (Ampere sm_87 supported)")
         return LibraryStatus("flash-attention", "-", False, "missing",
                              "Not installed (use SDPA fallback)")
     except Exception as e:
@@ -99,6 +105,9 @@ def check_transformer_engine(profile: str = "dgx-spark") -> LibraryStatus:
         if profile == "h100":
             return LibraryStatus("transformer-engine", version, True, "ok",
                                  "FP8 mixed-precision fully supported on sm_90")
+        if profile == "jetson-orin":
+            return LibraryStatus("transformer-engine", version, True, "warning",
+                                 "Ampere lacks native FP8; TE falls back to BF16 on sm_87")
         return LibraryStatus("transformer-engine", version, True, "broken",
                              "MXFP8 not supported on sm_121 — use BF16")
     except ImportError:
@@ -143,7 +152,11 @@ STATUS_SYMBOLS = {
 
 def print_table(results: list[LibraryStatus], profile: str = "dgx-spark"):
     """Print results as a formatted table."""
-    profile_label = {"dgx-spark": "DGX Spark (GB10, sm_121)", "h100": "H100 (Hopper, sm_90)"}.get(profile, profile)
+    profile_label = {
+        "dgx-spark": "DGX Spark (GB10, sm_121)",
+        "h100": "H100 (Hopper, sm_90)",
+        "jetson-orin": "Jetson AGX Orin / Orin NX (Ampere, sm_87)",
+    }.get(profile, profile)
     try:
         from rich.console import Console
         from rich.table import Table
@@ -173,7 +186,7 @@ def main():
     parser.add_argument(
         "--profile", type=str,
         default=os.environ.get("HW_PROFILE", "dgx-spark"),
-        choices=["dgx-spark", "h100"],
+        choices=["dgx-spark", "h100", "jetson-orin"],
         help="Hardware profile to check against (default: $HW_PROFILE or dgx-spark)",
     )
     parser.add_argument("--json", action="store_true", help="Output as JSON")

@@ -1,23 +1,27 @@
 # Compatibility Matrix
 
-> Last updated: 2026-05-14
-> v0.2.0 introduces hardware profiles. This document now covers both supported targets.
+> Last updated: 2026-05-28
+> v0.2.0 introduced hardware profiles. v0.3.0 adds edge/embedded targets. This document now covers all three supported targets.
 
 ## Supported Hardware Profiles
 
-Starting with v0.2.0 the stack is profile-selectable via `HW_PROFILE`:
+The stack is profile-selectable via `HW_PROFILE` (introduced in v0.2.0, extended in v0.3.0):
 
 | Profile | GPU | Architecture | Compute Cap | OS / Arch | CUDA |
 |---------|-----|-------------|-------------|-----------|------|
 | `dgx-spark` (default) | NVIDIA DGX Spark (GB10) | Blackwell | sm_121 | ARM64 | 13.0 |
 | `h100` | NVIDIA H100 SXM5 / PCIe | Hopper | sm_90 | x86_64 | 12.4+ |
+| `jetson-orin` | NVIDIA Jetson AGX Orin / Orin NX | Ampere | sm_87 | ARM64 | 12.6 (JetPack 6) |
 
 Select a profile before sourcing the build environment:
 ```bash
-source configs/env.sh                   # default: dgx-spark
-HW_PROFILE=h100 source configs/env.sh  # H100
-python3 scripts/check_compatibility.py --profile h100
+source configs/env.sh                          # default: dgx-spark
+HW_PROFILE=h100 source configs/env.sh         # H100
+HW_PROFILE=jetson-orin source configs/env.sh  # Jetson AGX Orin
+python3 scripts/check_compatibility.py --profile jetson-orin
 ```
+
+> **Jetson note**: Jetson Orin uses NVIDIA's dedicated PyPI index (`pypi.jetson-ai-lab.dev/jp6/cu126`) for prebuilt PyTorch wheels rather than upstream pypi. Set `INSTALL_STRATEGY=jetson-wheels` (the default when `HW_PROFILE=jetson-orin`) and the installer will route accordingly.
 
 ---
 
@@ -93,6 +97,41 @@ H100 is a first-class citizen in all major ML frameworks. Upstream pip wheels wo
 ### Status (v0.2.0)
 
 H100 profile scaffold is merged. Live benchmark numbers and smoke-test matrix land in the v0.2.0 release train. Track progress in `ROADMAP.md`.
+
+---
+
+## Jetson AGX Orin / Orin NX (Ampere, sm_87)
+
+> Profile: `jetson-orin` — aarch64, CUDA 12.6 via JetPack 6, Python 3.10+
+
+Jetson Orin is a mature Ampere-class platform with first-class upstream kernel support in flash-attention and bitsandbytes. Unlike DGX Spark (GB10/sm_121), Jetson Orin is not a preview architecture — standard upstream Ampere kernels work without workarounds.
+
+PyTorch and other core wheels ship from NVIDIA's dedicated Jetson AI Lab index rather than upstream pypi:
+
+```
+https://pypi.jetson-ai-lab.dev/jp6/cu126
+```
+
+### Core ML Frameworks
+
+| Library | Status | Notes |
+|---------|--------|-------|
+| **PyTorch** | ✅ Works | Use NVIDIA Jetson AI Lab wheels (`INSTALL_STRATEGY=jetson-wheels`). Upstream pypi wheels target x86_64. |
+| **Triton** | ✅ Works | No ptxas workaround needed; sm_87 (Ampere) is fully supported. |
+| **flash-attention** | ✅ Full support | sm_87 Ampere kernels ship in the standard upstream wheel. |
+| **TransformerEngine** | ⚠️ Partial | Ampere lacks native FP8 (Hopper feature); TE falls back to BF16 automatically. |
+
+### Inference Servers
+
+| Library | Status | Notes |
+|---------|--------|-------|
+| **vLLM** | ✅ pip-installable | Ampere sm_87 is a primary vLLM target via Jetson AI Lab wheels. |
+| **TensorRT-LLM** | ⚠️ Partial | Use JetPack TensorRT 10.x from `pypi.jetson-ai-lab.dev`; upstream TRT-LLM targets datacenter GPUs. |
+| **Ollama** | ✅ Works | Binary install, CUDA backend works on Jetson. |
+
+### Status (v0.3.0)
+
+Jetson Orin profile scaffold is merged (`configs/profiles/jetson-orin.env`). Install path (`jetson-wheels` strategy routing to Jetson AI Lab index), smoke matrix, and Dockerfile variant are open v0.3.0 items. Track progress in `ROADMAP.md`.
 
 ---
 
